@@ -63,15 +63,17 @@ Open `http://localhost:4173` at desktop viewport (`1280x720`).
 
 ## Phase 4: Utility Controls & Native `<dialog>` Modals
 
-1. **Audio toggle (`#btn-mute`):**
+1. **Dynamic music phase attributes:**
+   - Confirm `#app` exposes `data-music-phase="calm"` and `data-music-tension="0"` on initial load (`44` cards remaining).
+2. **Audio toggle (`#btn-mute`):**
    - Click `#btn-mute` → label becomes `🔇 MUDO` and `aria-pressed="true"`.
    - Click again → label returns to `🔊 SOM` and `aria-pressed="false"`.
-2. **Rules dialog (`#btn-rules`):**
+3. **Rules dialog (`#btn-rules`):**
    - Click `?` → `<dialog id="rules-modal">` opens over a blurred backdrop, scrolled to the **very top** with `📜 REGRAS DE SCOUNDREL` clearly visible.
    - Press `Escape` → dialog closes cleanly.
    - Re-open `?` and click `ENTENDI, VOLTAR À MASMORRA` → dialog closes via `<form method="dialog">`.
    - Re-open `?` and click outside the dialog box on the backdrop → dialog light-dismisses cleanly.
-3. **Restart (`#btn-restart`):**
+4. **Restart (`#btn-restart`):**
    - After modifying room state (in Phase 5 or via flee), click `↻` → state resets to `SALA #1`, `20/20`, `BARALHO: 40`, `DESCARTE: 0`, `SEM ARMA`, `CURA: 1/1`, `FUGIR` enabled.
 
 ## Phase 5: Core Gameplay Interactions

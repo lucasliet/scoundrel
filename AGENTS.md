@@ -26,6 +26,7 @@ scoundrel/
 │   ├── webmcp/
 │   │   └── scoundrelTools.js   # WebMCP tool definitions & document.modelContext registration
 │   ├── audio/
+│   │   ├── backgroundMusic.js  # Procedural dark-fantasy music with deck tension scaling
 │   │   └── soundFx.js          # Procedural Web Audio API synthesizer
 │   ├── fx/
 │   │   └── particleFx.js       # On-demand canvas particles/slash FX (DPR-aware)
@@ -35,6 +36,7 @@ scoundrel/
 │       ├── modalController.js  # Native <dialog> management + closedby fallback
 │       └── feedbackEffects.js  # Ticker, floating popups, flashes, localStorage record
 ├── tests/
+│   ├── backgroundMusic.test.js # Unit tests for music tension, tracks, and tempo
 │   ├── gameEngine.test.js      # Headless Node.js unit tests (node:test)
 │   └── webmcpTools.test.js     # Unit tests for seeded PRNG and WebMCP tools
 ├── .agents/
