@@ -95,26 +95,26 @@
 
 ## 4. Direção de Arte e Assets Gerados (`assets/cards/*.webp`)
 
-Em substituição aos antigos SVGs inline procedurais, o jogo utiliza 8 ilustrações coesas geradas por IA no estilo **xilogravura medieval dark-fantasy / tarô retrô 16-bit**, otimizadas em WebP (`360px` de largura, `cwebp -q 85 -resize 360 0`, ~120 KB somados).
+Em substituição aos antigos SVGs inline procedurais, o jogo utiliza 8 ilustrações coesas no estilo **xilogravura digital minimalista (*woodcut / linocut*)** — textura de talho, hachuras paralelas pesadas, contraste marcado em nanquim carvão (`#18161f`) com acentos mínimos de carmesim (`#b91c2c`) e dourado queimado (`#e8b948`) sobre fundo marfim chapado (`#f5efe0`). Todas as artes são otimizadas em WebP (`360px` de largura, `cwebp -q 85 -resize 360 0`, ~133 KB somados).
 
 ### 4.1 Manifesto de Assets
 
 | Arquivo | Proporção / Resolução | Tamanho Aprox. | Uso |
 | :--- | :--- | :--- | :--- |
-| `card-back.webp` | `2:3` (`360x540`) | ~52 KB | Verso da pilha do baralho |
-| `monster-low.webp` | `1:1` (`360x360`) | ~9 KB | Monstros `2–5` (diabrete/slime sombrio) |
-| `monster-mid.webp` | `1:1` (`360x360`) | ~15 KB | Monstros `6–10` (fera orc com chifres) |
-| `monster-court.webp` | `1:1` (`360x360`) | ~13 KB | Monstros `J`, `Q`, `K` / `11–13` (elmo e escudo do cavaleiro sombrio) |
+| `card-back.webp` | `2:3` (`360x540`) | ~62 KB | Verso da pilha do baralho (preto + dourado em linoleogravura) |
+| `monster-low.webp` | `1:1` (`360x360`) | ~7 KB | Monstros `2–5` (diabrete/slime sombrio) |
+| `monster-mid.webp` | `1:1` (`360x360`) | ~10 KB | Monstros `6–10` (fera orc com chifres) |
+| `monster-court.webp` | `1:1` (`360x360`) | ~11 KB | Monstros `J`, `Q`, `K` / `11–13` (elmo e escudo do cavaleiro sombrio) |
 | `monster-boss.webp` | `1:1` (`360x360`) | ~10 KB | Chefes `Ás` / `14` (crânio ceifador coroado com foices cruzadas) |
 | `potion-elixir.webp` | `1:1` (`360x360`) | ~8 KB | Poções `2–10♥` (frasco de alquimia com elixir rubi) |
-| `weapon-blade.webp` | `1:1` (`360x360`) | ~7 KB | Armas padrão `2–9♦` (espada larga de aço forjado) |
-| `weapon-legend.webp` | `1:1` (`360x360`) | ~9 KB | Espada lendária `10♦` (*A Espada Mais Longa*) |
+| `weapon-blade.webp` | `1:1` (`360x360`) | ~10 KB | Armas padrão `2–9♦` (espada larga medieval com hachuras pesadas) |
+| `weapon-legend.webp` | `1:1` (`360x360`) | ~14 KB | Espada lendária `10♦` (*A Espada Mais Longa*, guarda alada e raios em talho) |
 
 ### 4.2 Prompt Base para Novas Ilustrações
 
 Para manter consistência visual absoluta ao gerar ou substituir ilustrações frontais, use `assets/cards/monster-low.webp` como imagem de referência de estilo e aplique este template em inglês:
 
-> Match the exact dark-fantasy medieval woodcut ink-linework art style, shading, and flat solid warm ivory parchment background (`#f5efe0`) of the reference image. Draw a completely new isolated spot illustration: **[SUBJECT DESCRIPTION]**. Crisp dark charcoal ink outlines (`#18161f`), limited cohesive palette of obsidian (`#1e1b24`), crimson (`#c92a35`), burnished gold (`#e8b948`), and muted steel. Centered isolated subject with generous empty margin on a completely flat, solid, uniform warm ivory parchment background (`#f5efe0`). NO shadows cast on background, NO texture noise on background, NO text, NO numbers, NO letters, NO card borders, NO frames.
+> Match the exact minimalist bold digital woodcut and linocut block-print style, hand-carved chisel texture, heavy parallel hatching, flat limited ink palette, and solid uniform warm ivory parchment background (`#f5efe0`) of the reference image. Draw a completely new isolated spot illustration: **[SUBJECT DESCRIPTION]**. Strictly deep charcoal-black ink (`#18161f`) with minimal crimson (`#b91c2c`) and/or burnished-gold (`#e8b948`) spot accents on a completely flat, solid, uniform warm ivory parchment background (`#f5efe0`). NO photorealism, NO gradients, NO 3D shading, NO background noise, NO text, NO numbers, NO letters, NO card borders, NO frames. Generous empty margin around centered subject.
 
 ### 4.3 Regras de Integração de Assets
 
