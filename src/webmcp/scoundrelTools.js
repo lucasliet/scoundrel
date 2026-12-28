@@ -7,9 +7,10 @@ import { canFlee, canUseWeaponOn, getWeaponMaxTarget } from '../engine/gameEngin
  * @param {number | null} activePopoverSlot Room slot index with an open combat popover, or null.
  * @param {boolean} muted Whether audio is currently muted.
  * @param {string} bestScore Best score text currently displayed.
+ * @param {object | null} [musicStatus=null] Optional background music status metadata.
  * @returns {object} Machine-readable game state snapshot.
  */
-export function serializeGameState(state, activePopoverSlot, muted, bestScore) {
+export function serializeGameState(state, activePopoverSlot, muted, bestScore, musicStatus = null) {
   const maxTarget = getWeaponMaxTarget(state);
   const room = state.room.map((card, slot) => {
     if (!card) {
@@ -46,6 +47,7 @@ export function serializeGameState(state, activePopoverSlot, muted, bestScore) {
     activePopoverSlot,
     muted,
     bestScore,
+    music: musicStatus,
     weapon: state.weapon
       ? {
           value: state.weapon.card.value,

@@ -8,6 +8,7 @@ Implementação web solo do jogo de cartas roguelike **Scoundrel**, com estétic
 - **Arquitetura modular**: separação clara entre motor puro de regras (`src/engine/`), efeitos sonoros (`src/audio/`), partículas sob demanda (`src/fx/`), renderizadores (`src/ui/`) e estilos modulares (`styles/`).
 - **Arte consistente em WebP**: 8 ilustrações dark-fantasy otimizadas (`assets/cards/*.webp`, ~120 KB no total) integradas perfeitamente ao fundo de pergaminho `#f5efe0`.
 - **Acessibilidade e web moderna**: modais com `<dialog>` nativo, light-dismiss com fallback, botões reais para interação por teclado, `focus-visible`, respeito a `prefers-reduced-motion` e carregamento otimizado de imagens.
+- **Trilha de masmorra dinâmica (Web Audio API)**: ambientação *dungeon synth* procedural (drone grave de órgão/violoncelo, harpa em Ré Frígio/menor harmônica, sinos sombrios, tambores de guerra e reverb de catacumba via `ConvolverNode`) que evolui automaticamente em 4 fases conforme o baralho esvazia.
 - **Suporte a WebMCP (progressive enhancement)**: registra ferramentas estruturadas em `document.modelContext` (`scoundrel_get_state`, `scoundrel_play_card`, `scoundrel_flee_room`, `scoundrel_new_game`, `scoundrel_toggle_mute`, `scoundrel_open_rules`), além de atributos `data-*` semânticos nas cartas/popover e parâmetro opcional `?seed=<inteiro>` para partidas determinísticas.
 - **Zero dependências externas de JS/áudio**: roda diretamente no navegador com ES Modules nativos.
 - **Persistência local**: recorde salvo automaticamente em `localStorage`.

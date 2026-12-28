@@ -11,6 +11,7 @@ import {
   resolveWeapon,
 } from './engine/gameEngine.js';
 import { createSoundFx } from './audio/soundFx.js';
+import { createBackgroundMusic } from './audio/backgroundMusic.js';
 import { createParticleFx } from './fx/particleFx.js';
 import { createCardBackElement, createCardFaceElement } from './ui/cardRenderer.js';
 import { initializeHpBar, renderHud } from './ui/hudRenderer.js';
@@ -67,6 +68,7 @@ const elements = {
 };
 
 const soundFx = createSoundFx();
+const backgroundMusic = createBackgroundMusic();
 const particleFx = createParticleFx(elements.fxCanvas);
 const modalController = createModalController(elements);
 
@@ -100,6 +102,7 @@ function startNewRun(seed = null) {
   activePopoverSlot = null;
   modalController.closeEndSummary();
   const rng = Number.isSafeInteger(seed) ? createSeededRng(seed) : Math.random;
+  backgroundMusic.setPaused(false);
   state = createInitialState(rng);
   applyDealRoom(false);
   setEventTicker(elements.ticker, 'BEM-VINDO À MASMORRA! ESCOLHA 3 DAS 4 CARTAS PARA AVANÇAR.');
@@ -358,6 +361,18 @@ function renderPilesAndWeapon() {
 }
 
 /**
+ * Synchronizes the background music phase and dynamic tension with remaining cards.
+ * @returns {void}
+ */
+function syncMusicState() {
+  const remainingCards = state.deck.length + state.room.filter(Boolean).length;
+  backgroundMusic.setProgress(remainingCards);
+  const status = backgroundMusic.getStatus();
+  elements.app.dataset.musicPhase = status.phase;
+  elements.app.dataset.musicTension = String(status.tension);
+}
+
+/**
  * Re-renders the entire interface from the current game state.
  * @param {'' | 'deal' | 'carry'} [animMode=''] Optional card entrance animation mode.
  * @returns {void}
@@ -366,6 +381,7 @@ function renderGame(animMode = '') {
   renderHud(state, elements);
   renderRoom(animMode);
   renderPilesAndWeapon();
+  syncMusicState();
 }
 
 /**
@@ -569,6 +585,7 @@ function finishGame(victory) {
   let subtitle = `Você caiu na Sala #${state.roomNum}. Restaram ${scoreSummary.remainingMonsters} monstros na masmorra.`;
 
   if (victory) {
+    backgroundMusic.setPaused(true);
     soundFx.victory();
     particleFx.confetti();
     title = '🏆 VITÓRIA NA MASMORRA!';
@@ -577,6 +594,7 @@ function finishGame(victory) {
         ? `Masmorra conquistada com Vida Máxima! Bônus de Poção Final (+${scoreSummary.bonusApplied})!`
         : 'Você sobreviveu a todas as 44 cartas da masmorra!';
   } else {
+    backgroundMusic.setPaused(true);
     soundFx.defeat();
   }
 
@@ -599,6 +617,7 @@ function finishGame(victory) {
  */
 function toggleMute() {
   const isMuted = soundFx.toggleMute();
+  backgroundMusic.setMuted(isMuted);
   elements.btnMute.textContent = isMuted ? '🔇 MUDO' : '🔊 SOM';
   elements.btnMute.setAttribute('aria-pressed', String(isMuted));
   return isMuted;
@@ -630,6 +649,20 @@ function playCardDirect(slotIdx, useWeapon) {
   return true;
 }
 
+const UNLOCK_EVENTS = ['pointerdown', 'click', 'touchstart', 'keydown'];
+
+/**
+ * Unlocks Web Audio background music and detaches gesture listeners only once audio is running.
+ * @returns {void}
+ */
+function attemptMusicUnlock() {
+  if (backgroundMusic.unlock()) {
+    for (const eventName of UNLOCK_EVENTS) {
+      document.removeEventListener(eventName, attemptMusicUnlock);
+    }
+  }
+}
+
 /**
  * Wires all persistent DOM event listeners and keyboard shortcuts.
  * @returns {void}
@@ -641,6 +674,10 @@ function bindEvents() {
   elements.btnMute.addEventListener('click', toggleMute);
   elements.btnRules.addEventListener('click', () => modalController.openRules());
 
+  for (const eventName of UNLOCK_EVENTS) {
+    document.addEventListener(eventName, attemptMusicUnlock, { passive: true });
+  }
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && activePopoverSlot !== null && !elements.rulesDialog.open && !elements.endDialog.open) {
       activePopoverSlot = null;
@@ -651,7 +688,14 @@ function bindEvents() {
 
 const gameApi = {
   getState: () => state,
-  getSnapshot: () => serializeGameState(state, activePopoverSlot, soundFx.isMuted(), elements.bestScore.textContent),
+  getSnapshot: () =>
+    serializeGameState(
+      state,
+      activePopoverSlot,
+      soundFx.isMuted(),
+      elements.bestScore.textContent,
+      backgroundMusic.getStatus(),
+    ),
   playCard: playCardDirect,
   flee: () => {
     const previousRoom = state.roomNum;
@@ -667,4 +711,5 @@ initializeHpBar(elements.hpBar);
 loadBestScore(elements.bestScore);
 bindEvents();
 startNewRun(parseSeedFromSearch(window.location.search));
+attemptMusicUnlock();
 registerScoundrelWebMcp(gameApi);
