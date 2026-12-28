@@ -1,0 +1,40 @@
+:root {
+  --gold-bright: #f4cf65;
+  --gold-mid: #e8b948;
+  --gold-dark: #a96e1c;
+  --gold-deep: #5e3b0c;
+  --slate-bg: #141824;
+  --slate-panel: #1b2133;
+  --slate-light: #283149;
+  --felt-center: #6b1d25;
+  --felt-mid: #50131a;
+  --felt-edge: #2d090e;
+  --ivory: #f5efe0;
+  --ivory-dark: #e2d5b8;
+  --ink: #1a171c;
+  --ink-card: #18161f;
+  --crimson: #c92a35;
+  --crimson-ink: #b91c2c;
+  --emerald: #34d399;
+  --amber: #fbbf24;
+  --danger: #ef4444;
+  --text-light: #f4f1ea;
+  --text-muted: #9aa7c7;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-body: 'VT323', monospace;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-card: 10px;
+  --radius-playmat: 14px;
+  --shadow-box:
+    inset 0 0 0 2px var(--gold-deep),
+    0 4px 0 rgba(0, 0, 0, 0.65),
+    0 0 14px rgba(0, 0, 0, 0.5);
+  --shadow-panel:
+    inset 0 2px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+  --z-app: 2;
+  --z-vignette: 50;
+  --z-canvas: 60;
+  --z-popup: 70;
+}

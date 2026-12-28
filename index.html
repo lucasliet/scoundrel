@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scoundrel — Masmorra de Cartas</title>
+  <meta name="description" content="Jogo solo de masmorra com cartas Scoundrel em estética dark-fantasy retrô 16-bit." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23141824' stroke='%23e8b948' stroke-width='4'/%3E%3Cpath d='M18 46L44 20M46 46L20 20' stroke='%23f4cf65' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23c92a35'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/base.css" />
+  <link rel="stylesheet" href="./styles/hud.css" />
+  <link rel="stylesheet" href="./styles/board.css" />
+  <link rel="stylesheet" href="./styles/modals.css" />
+</head>
+<body>
+  <div id="damage-vignette" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <div id="app">
+    <header class="top-bar">
+      <div class="brand-title">
+        <h1 class="font-pixel">⚔️ SCOUNDREL</h1>
+        <div class="best-badge">RECORDE: <span id="best-score">--</span></div>
+      </div>
+      <div class="utility-btns">
+        <button type="button" class="util-btn" id="btn-mute" title="Alternar Som" aria-pressed="false">🔊 SOM</button>
+        <button type="button" class="util-btn" id="btn-rules" title="Regras do Jogo" aria-label="Regras do Jogo">?</button>
+        <button type="button" class="util-btn" id="btn-restart" title="Nova Partida" aria-label="Nova Partida">↻</button>
+      </div>
+    </header>
+
+    <section class="pixel-box hud-wrapper" aria-label="Status do Jogador">
+      <div class="hud-row-1">
+        <div class="pixel-panel hud-module">
+          <div class="hud-header">
+            <div class="hud-label">
+              <span aria-hidden="true">❤️</span>
+              <span>VIDA</span>
+              <span id="low-hp-alert" class="low-hp-alert">VIDA BAIXA!</span>
+            </div>
+            <div class="hud-val" id="hp-text">20/20</div>
+          </div>
+          <div class="hp-bar-track" id="hp-bar" aria-hidden="true"></div>
+        </div>
+
+        <div class="pixel-panel hud-module">
+          <div class="hud-header">
+            <div class="hud-label"><span aria-hidden="true">🗡️</span><span>ARMA EQUIPADA</span></div>
+          </div>
+          <div class="weapon-hud-main">
+            <span class="weapon-name-txt" id="hud-weapon-name">SEM ARMA</span>
+            <span class="weapon-cap-txt" id="hud-weapon-cap">MÃOS LIMPAS</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-row-2">
+        <div class="pixel-panel hud-mini">
+          <div class="hud-mini-left">
+            <span class="hud-mini-icon" aria-hidden="true">🃏</span>
+            <div>
+              <span class="hud-mini-title">BARALHO</span>
+              <span class="hud-mini-val" id="hud-deck-count">44</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="btn-flee" title="Fugir da sala (coloca as 4 cartas no fundo do baralho)">
+          <span aria-hidden="true">🏃</span>
+          <span id="flee-label">FUGIR</span>
+        </button>
+
+        <div class="pixel-panel hud-mini">
+          <div class="hud-mini-left hud-mini-room">
+            <div>
+              <span class="hud-mini-title">SALA <span id="hud-room-num">#1</span></span>
+              <div class="room-pips" id="room-pips" aria-label="Ações realizadas na sala">
+                <span class="pip" aria-hidden="true">♦</span>
+                <span class="pip" aria-hidden="true">♦</span>
+                <span class="pip" aria-hidden="true">♦</span>
+              </div>
+              <span class="room-clear-badge" id="room-clear-badge">LIMPA!</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pixel-panel hud-mini">
+          <div class="hud-mini-left">
+            <span class="hud-mini-icon" aria-hidden="true">🧪</span>
+            <div>
+              <span class="hud-mini-title">CURA</span>
+              <span class="hud-mini-val hud-heal-ready" id="hud-heal-status">1/1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="event-ticker" id="event-ticker" role="status" aria-live="polite">
+      BEM-VINDO À MASMORRA! ESCOLHA 3 DAS 4 CARTAS PARA AVANÇAR.
+    </div>
+
+    <main class="playmat">
+      <div>
+        <div class="section-label" id="room-instruction">SALA ATUAL — INTERAJA COM 3 CARTAS</div>
+        <div class="room-grid" id="room-grid">
+          <div class="card-slot" data-slot="0"></div>
+          <div class="card-slot" data-slot="1"></div>
+          <div class="card-slot" data-slot="2"></div>
+          <div class="card-slot" data-slot="3"></div>
+        </div>
+      </div>
+
+      <div class="lower-tray">
+        <div class="pile-col">
+          <div class="section-label">BARALHO</div>
+          <div class="pile-box" id="deck-pile">
+            <span class="pile-count-pill" id="deck-pile-count">40</span>
+          </div>
+        </div>
+
+        <div class="weapon-tray-col">
+          <div class="section-label">EQUIPAMENTO &amp; ABATES</div>
+          <div class="weapon-stack-area" id="weapon-stack-area">
+            <div class="weapon-empty-slot">
+              <span class="weapon-empty-icon" aria-hidden="true">⚔️</span>
+              <span>SEM ARMA</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pile-col">
+          <div class="section-label">DESCARTE</div>
+          <div class="pile-box" id="discard-pile">
+            <span class="pile-count-pill" id="discard-pile-count">0</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="modal-dialog" id="rules-modal" closedby="any" aria-labelledby="rules-title">
+    <div class="pixel-box modal-card">
+      <h1 class="modal-title" id="rules-title" tabindex="-1" autofocus>📜 REGRAS DE SCOUNDREL</h1>
+      <div class="modal-body">
+        <ul>
+          <li><strong>Baralho (44 cartas):</strong> Baralho comum sem Coringas e sem Valetes, Damas, Reis e Ases vermelhos. Você começa com <strong>20 de Vida</strong> (máximo 20).</li>
+          <li><strong>Monstros (♠ Espadas e ♣ Paus):</strong> Poder de 2 a 14 (J=11, Q=12, K=13, Ás=14 Chefe).</li>
+          <li><strong>Armas (♦ Ouros, 2 a 10):</strong> Equipam imediatamente, descartando a arma anterior e seus abates.</li>
+          <li><strong>Poções (♥ Copas, 2 a 10):</strong> Recuperam vida até o limite de 20. <strong>Apenas 1 poção funciona por sala!</strong> Uma segunda poção na mesma sala é desperdiçada.</li>
+          <li><strong>Salas:</strong> Cada sala revela 4 cartas. Resolva <strong>3 cartas</strong> para avançar; a 4ª carta restante acompanha você para a próxima sala.</li>
+          <li><strong>Fuga:</strong> Antes de tocar em qualquer carta da sala, você pode <strong>FUGIR</strong> (as 4 cartas vão para o fundo do baralho). Nunca duas vezes seguidas!</li>
+          <li><strong>Desgaste da Arma:</strong> Ao atacar com arma, você sofre apenas a diferença (<em>Monstro − Arma</em>). Porém, após abater um monstro, a arma só pode ser usada contra monstros de valor <strong>menor</strong> que o último abatido por ela. Você sempre pode escolher lutar de <strong>Mãos Limpas</strong> para poupar sua lâmina.</li>
+        </ul>
+        <form method="dialog">
+          <button type="submit" class="primary-btn">ENTENDI, VOLTAR À MASMORRA</button>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal-dialog" id="end-modal" aria-labelledby="end-title">
+    <div class="pixel-box modal-card">
+      <h1 class="modal-title" id="end-title">FIM DE JOGO</h1>
+      <div class="modal-body modal-body-center">
+        <p id="end-subtitle" class="modal-subtitle"></p>
+        <div class="stat-grid">
+          <div class="pixel-panel stat-box">
+            <span class="lbl">PONTUAÇÃO FINAL</span>
+            <span class="num stat-num-gold" id="end-score">0</span>
+          </div>
+          <div class="pixel-panel stat-box">
+            <span class="lbl">SALAS LIMPAS</span>
+            <span class="num" id="end-rooms">0</span>
+          </div>
+          <div class="pixel-panel stat-box">
+            <span class="lbl">MONSTROS ABATIDOS</span>
+            <span class="num" id="end-slain">0</span>
+          </div>
+          <div class="pixel-panel stat-box">
+            <span class="lbl">VIDA RESTANTE</span>
+            <span class="num" id="end-hp">0</span>
+          </div>
+        </div>
+        <button type="button" class="primary-btn" id="btn-play-again">JOGAR NOVAMENTE</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
